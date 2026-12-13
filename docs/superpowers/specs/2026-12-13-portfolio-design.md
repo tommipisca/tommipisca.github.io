@@ -74,7 +74,7 @@ Widgets on a flat wallpaper. It is a CSS grid, not a canvas: the order in the pa
 Address: `/projects/<name>/`. The prefix matters: GitHub serves a project's own site at `/<Repository>/`, so `/pinboard/` could clash with a future Pinboard site.
 
 1. A full-width band in the project's color, with its name, one sentence and one main action.
-2. Beside it, a screenshot when there is one. Until then, the widget from the home at a larger size, starting again from its sample data.
+2. Beside it, a screenshot when there is one. Until then, the widget from the home at a larger size, starting again from its sample data. PaperSieve has a screenshot from the start.
 3. What it does: three short points.
 4. How it is built, including the one thing worth telling.
 5. Links to the source and to the next project.
@@ -89,6 +89,7 @@ Address: `/projects/<name>/`. The prefix matters: GitHub serves a project's own 
 | Mesos | View the source | Team project of four for the Software Engineering course: clients connect over sockets or RMI |
 
 - Download links point to `releases/latest`, so they never go stale. No version numbers in the text.
+- A note under the main action says what a visitor should know first: ExamsTrack and Expenses are in Italian, and the Windows installers are not signed, so SmartScreen may warn about them.
 - DashPrise states that its site status is simulated, as its README does.
 - Mesos names the four authors and uses none of the board game's artwork, which belongs to its publisher.
 
@@ -118,7 +119,7 @@ The colors come from the projects themselves: the icons of Pinboard, ExamsTrack 
 
 One signature motion: opening a project makes its widget grow into the band, with a cross-document view transition.
 
-- It works in Chrome, Edge and Safari. Firefox does not support it yet and changes page normally, and so does anyone who prefers reduced motion.
+- It works in Chrome, Edge, Safari and, from version 162 (December 2026), Firefox. Older browsers change page normally, and so does anyone who prefers reduced motion.
 - Each project has its own transition name, used once per page: a repeated name cancels the whole transition. For Pinboard the shared element is the clock, which grows inside the band.
 - The project page waits for its band before the first paint, so the widget never grows into an empty page.
 - Nothing else moves by itself, apart from the clock hands.
