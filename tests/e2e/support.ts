@@ -14,6 +14,12 @@ export const projects = existsSync(content)
 
 export const pages = ["/", "/404.html", ...projects.map((id) => `/projects/${id}/`)];
 
+/**
+ * Firefox may log this about the page being left, even when the transition to the
+ * next page runs as it should (transition.spec.ts checks that it does).
+ */
+const LEFT_PAGE = "Skipped ViewTransition due to document being hidden";
+
 /** A test that also fails on any console error, page error or request to another site. */
 export const test = base.extend<{ cleanPage: undefined }>({
   cleanPage: [
@@ -21,7 +27,9 @@ export const test = base.extend<{ cleanPage: undefined }>({
       const problems: string[] = [];
       page.on("pageerror", (error) => problems.push(error.message));
       page.on("console", (message) => {
-        if (message.type() === "error") problems.push(message.text());
+        if (message.type() === "error" && !message.text().includes(LEFT_PAGE)) {
+          problems.push(message.text());
+        }
       });
       page.on("request", (request) => {
         const { origin, protocol } = new URL(request.url());
