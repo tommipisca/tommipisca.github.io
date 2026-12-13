@@ -65,3 +65,19 @@ test("the wallpaper follows the system theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   expect(await wallpaper()).toBe("rgb(63, 71, 133)");
 });
+
+test("links to the site show a picture of it", async ({ page, request }) => {
+  await page.goto("/");
+  const property = (name: string) =>
+    page.locator(`meta[property="og:image:${name}"]`).getAttribute("content");
+  expect(await property("alt")).toBeTruthy();
+
+  const answer = await request.get("/social.png");
+  expect(answer.status()).toBe(200);
+  expect(answer.headers()["content-type"]).toBe("image/png");
+  const image = await answer.body();
+  expect(image.length).toBeLessThan(300_000);
+  // A PNG says its size right after its signature.
+  expect(String(image.readUInt32BE(16))).toBe(await property("width"));
+  expect(String(image.readUInt32BE(20))).toBe(await property("height"));
+});
