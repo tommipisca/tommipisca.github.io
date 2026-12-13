@@ -1,0 +1,56 @@
+---
+// A plain form: it needs no script, and PaperSieve reads the search from the address.
+---
+
+<form action="/PaperSieve/" method="get">
+  <label for="papersieve-search">Search arXiv papers</label>
+  <div class="field">
+    <input
+      id="papersieve-search"
+      type="search"
+      name="q"
+      value="graph neural networks"
+      maxlength="300"
+      autocapitalize="none"
+      enterkeyhint="search"
+      required
+    />
+    <button>Search</button>
+  </div>
+</form>
+<slot name="name" />
+
+<style>
+  form {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .field {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  input,
+  button {
+    min-block-size: max(2.375rem, var(--target));
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+  }
+
+  input {
+    flex: 1;
+    min-inline-size: 0;
+    padding-inline: 0.625rem;
+    background: white;
+    color: var(--ink);
+  }
+
+  button {
+    padding-inline: 0.875rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>

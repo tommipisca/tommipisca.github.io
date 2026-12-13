@@ -1,20 +1,131 @@
 ---
 import Introduction from "../components/Introduction.astro";
 import Page from "../layouts/Page.astro";
+import { allProjects, pageOf } from "../projects";
+import { widgetFor } from "../widgets";
+
+const widgets = (await allProjects()).map((project) => ({
+  project,
+  Widget: widgetFor(project.id),
+}));
 ---
 
 <Page
   title="Tommaso Piscaglia"
   description="Tommaso Piscaglia builds tools for the web, the desktop and the phone. Try them here, one widget for each project."
 >
-  <main class="desktop">
-    <Introduction />
+  <main>
+    <div class="desktop">
+      <Introduction />
+      {widgets.map(({ project, Widget }) => (
+        <article
+          class="widget"
+          data-project={project.id}
+          data-size={project.data.size}
+          data-grows={project.data.grows}
+        >
+          <Widget>
+            <h2 slot="name">
+              <a class="link" href={pageOf(project)}>
+                {project.data.name}
+              </a>
+            </h2>
+          </Widget>
+        </article>
+      ))}
+    </div>
   </main>
 </Page>
 
 <style>
+  main {
+    container: desktop / inline-size;
+    max-inline-size: 75rem;
+    margin-inline: auto;
+  }
+
   .desktop {
-    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(9.25rem, 1fr);
+    gap: 1rem;
+    min-block-size: min(100svh, 60rem);
     padding: 1.5rem;
+  }
+
+  .desktop > :global(.introduction) {
+    grid-area: span 2 / span 2;
+    padding: 0.25rem 0.5rem 0.25rem 0.125rem;
+  }
+
+  .widget {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.625rem;
+    min-inline-size: 0;
+    color-scheme: light;
+
+    &[data-grows="tile"] {
+      border: 1px solid transparent; /* visible in forced colors */
+      border-radius: var(--radius, 1.375rem);
+      padding: 1rem;
+      background: var(--surface);
+      color: var(--on-surface);
+    }
+
+    &[data-size="medium"] {
+      grid-column: span 2;
+    }
+
+    &[data-size="tall"] {
+      grid-row: span 2;
+    }
+
+    &[data-size="large"] {
+      grid-area: span 2 / span 2;
+    }
+
+    /* With no controls to miss, the whole widget opens the page. */
+    &:not(:has(button, input)) a::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  h2 {
+    font-size: 1.125rem;
+  }
+
+  @container desktop (inline-size < 38rem) {
+    .desktop {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: auto;
+      gap: 0.75rem;
+      padding: 1rem;
+    }
+
+    .desktop > :global(.introduction),
+    .widget[data-size="large"],
+    .widget[data-size="flexible"] {
+      grid-area: auto / span 2;
+    }
+
+    .widget[data-size="tall"] {
+      grid-row: auto;
+    }
+  }
+
+  @container desktop (inline-size < 18rem) {
+    .desktop {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .desktop > :global(.introduction),
+    .widget:is([data-size="medium"], [data-size="large"], [data-size="flexible"]) {
+      grid-area: auto;
+    }
   }
 </style>

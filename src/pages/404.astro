@@ -1,5 +1,9 @@
 ---
 import Page from "../layouts/Page.astro";
+import { allProjects, pageOf } from "../projects";
+
+// GitHub also shows this page for /<Repository>/ addresses with no site.
+const projects = await allProjects();
 ---
 
 <Page
@@ -14,6 +18,16 @@ import Page from "../layouts/Page.astro";
         Go to the home page
       </a>
     </p>
+    <p id="projects">Or open a project:</p>
+    <ul aria-labelledby="projects">
+      {projects.map((project) => (
+        <li>
+          <a class="link" href={pageOf(project)}>
+            {project.data.name}
+          </a>
+        </li>
+      ))}
+    </ul>
   </main>
 </Page>
 
@@ -28,5 +42,13 @@ import Page from "../layouts/Page.astro";
   h1 {
     font-size: clamp(2.5rem, 1rem + 6vw, 4.5rem);
     letter-spacing: -0.035em;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.125rem;
+    padding: 0;
+    list-style: none;
   }
 </style>

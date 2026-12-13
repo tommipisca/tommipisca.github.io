@@ -92,3 +92,9 @@ input {
   outline: 3px solid currentColor;
   outline-offset: 3px;
 }
+
+/* Every project brings its own colors, in src/widgets/<id>/theme.css. */
+[data-project] {
+  --accent: var(--on-surface);
+  --on-accent: var(--surface);
+}

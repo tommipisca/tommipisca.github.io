@@ -1,0 +1,221 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import { allProjects, pageOf, type Project } from "../../projects";
+import { widgetFor } from "../../widgets";
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+export async function getStaticPaths() {
+  const projects = await allProjects();
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { name, sentence, action, note, points, repository, screenshot, grows } = project.data;
+const { Content } = await render(project);
+const Widget = widgetFor(project.id);
+---
+
+<Page title={name} description={sentence} surface="page">
+  <nav>
+    <a class="link" href="/">
+      Home
+    </a>
+  </nav>
+  <main>
+    <section id="band" data-project={project.id} data-grows={grows}>
+      <div class="columns">
+        <div class="pitch">
+          <h1>{name}</h1>
+          <p class="sentence">{sentence}</p>
+          <a class="action" href={action.href}>
+            {action.label}
+          </a>
+          {note && <p>{note}</p>}
+        </div>
+        {screenshot ? (
+          <Image
+            class="screenshot"
+            src={screenshot.src}
+            alt={screenshot.alt}
+            widths={[480, 960, 1280]}
+            sizes="(width < 48rem) 90vw, 36rem"
+            priority
+          />
+        ) : (
+          <div class="stage">
+            <Widget />
+          </div>
+        )}
+      </div>
+    </section>
+    <div class="columns details">
+      <section>
+        <h2 id="points">What it does</h2>
+        <ul aria-labelledby="points">
+          {points.map((point) => (
+            <li>{point}</li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>How it's built</h2>
+        <Content />
+        {action.href !== repository && (
+          <a class="link" href={repository}>
+            View the source
+          </a>
+        )}
+      </section>
+    </div>
+  </main>
+  <footer>
+    <a class="next" href={pageOf(next)} data-project={next.id}>
+      <span class="columns">
+        Next project <span class="next-name">{next.data.name}</span>
+      </span>
+    </a>
+  </footer>
+</Page>
+
+<style>
+  nav,
+  .columns {
+    max-inline-size: 75rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  nav {
+    padding-block: 0.5rem;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 4rem;
+  }
+
+  #band {
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+    background: var(--surface);
+    color: var(--on-surface);
+    color-scheme: light;
+
+    > .columns {
+      align-items: center;
+    }
+  }
+
+  .pitch {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 1.5rem + 5vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  .sentence {
+    font-size: 1.25rem;
+  }
+
+  .action {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 3rem;
+    border: 1px solid transparent;
+    border-radius: 1.5rem;
+    padding: 0.5rem 1.375rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline-color: var(--on-surface);
+    }
+  }
+
+  .screenshot {
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 0.5rem;
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    font-size: 1.125rem;
+  }
+
+  .details {
+    padding-block: clamp(2rem, 5vw, 4rem);
+    font-size: 1.125rem;
+
+    h2 {
+      margin-block-end: 0.75rem;
+      font-size: 1.5rem;
+    }
+
+    ul {
+      display: grid;
+      gap: 0.5rem;
+      padding-inline-start: 1.25rem;
+    }
+
+    .link {
+      margin-block-start: 0.75rem;
+    }
+  }
+
+  .next {
+    display: block;
+    border: 1px solid transparent;
+    padding-block: 1.5rem;
+    background: var(--surface);
+    color: var(--on-surface);
+    font-size: 1.125rem;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline-offset: -6px;
+    }
+
+    .columns {
+      align-items: baseline;
+    }
+  }
+
+  .next-name {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.15em;
+  }
+
+  @media (width < 48rem) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .next .columns {
+      gap: 0.25rem;
+    }
+  }
+</style>

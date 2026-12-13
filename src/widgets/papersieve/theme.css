@@ -1,0 +1,7 @@
+[data-project="papersieve"] {
+  --surface: var(--teal);
+  --on-surface: white;
+  --accent: #f2b705;
+  --on-accent: var(--ink);
+  --shared: project-papersieve;
+}
