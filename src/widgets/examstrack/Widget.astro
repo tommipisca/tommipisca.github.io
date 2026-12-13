@@ -1,0 +1,159 @@
+---
+import { projectedMark, SAMPLE } from "./mark";
+
+const GRADE = 28;
+---
+
+<slot name="name" />
+<div>
+  <p class="result">
+    <strong data-mark>{projectedMark(GRADE)}</strong> out of 110
+  </p>
+  <p>Before the final project</p>
+</div>
+<div class="what-if" data-what-if>
+  <p class="grade">
+    <label for="next-grade">If the next exam goes</label>
+    <span class="value" data-grade>
+      {GRADE}
+    </span>
+  </p>
+  <input
+    id="next-grade"
+    type="range"
+    min="18"
+    max="30"
+    value={GRADE}
+    aria-describedby="exams-sample"
+    data-needs-script
+  />
+  <p id="exams-sample">
+    Sample data: average {SAMPLE.average} over {SAMPLE.credits} credits
+  </p>
+  <p class="visually-hidden" role="status"></p>
+</div>
+
+<style>
+  .result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.625rem;
+    margin-block-end: 0.5rem;
+    font-size: 1.125rem;
+  }
+
+  strong {
+    padding: 0 0.75rem 0.25rem;
+    background: var(--lime);
+    color: var(--ink);
+    font-size: clamp(3.5rem, 2rem + 6cqi, 6rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .grade {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  input {
+    --track: 0.5rem;
+    --thumb: 1.625rem;
+    --filled: var(--lime);
+    --empty: #7c86a3;
+
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: max(2.25rem, var(--target));
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input::-webkit-slider-runnable-track {
+    block-size: var(--track);
+    border-radius: var(--track);
+    background: linear-gradient(
+      to right,
+      var(--filled) var(--progress, 83.33%),
+      var(--empty) var(--progress, 83.33%)
+    );
+  }
+
+  input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    margin-block-start: calc((var(--track) - var(--thumb)) / 2);
+    border: 0;
+    border-radius: 50%;
+    background: var(--bone);
+  }
+
+  input::-moz-range-track {
+    block-size: var(--track);
+    border-radius: var(--track);
+    background: var(--empty);
+  }
+
+  input::-moz-range-progress {
+    block-size: var(--track);
+    border-radius: var(--track);
+    background: var(--filled);
+  }
+
+  input::-moz-range-thumb {
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 0;
+    border-radius: 50%;
+    background: var(--bone);
+  }
+
+  @media (forced-colors: active) {
+    input {
+      appearance: auto;
+    }
+  }
+</style>
+
+<script>
+  import { announceWhenSettled } from "../announce";
+  import { projectedMark } from "./mark";
+
+  const slider = document.querySelector<HTMLInputElement>("#next-grade");
+  const mark = document.querySelector("[data-mark]");
+  const grade = document.querySelector("[data-grade]");
+  const status = document.querySelector("[data-what-if] [role=status]");
+
+  if (slider && mark && grade && status) {
+    const announce = announceWhenSettled(status);
+
+    // Always from the slider: after a reload or on the way back, the browser
+    // may have put it where the visitor left it.
+    const draw = () => {
+      const { min, max, value } = slider;
+      const progress = (Number(value) - Number(min)) / (Number(max) - Number(min));
+      slider.style.setProperty("--progress", `${progress * 100}%`);
+      grade.textContent = value;
+      mark.textContent = projectedMark(Number(value));
+    };
+
+    slider.addEventListener("input", () => {
+      draw();
+      announce(`${mark.textContent} out of 110`);
+    });
+    window.addEventListener("pageshow", draw);
+    draw();
+  }
+</script>

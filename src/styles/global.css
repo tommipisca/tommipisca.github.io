@@ -98,3 +98,20 @@ input {
   --accent: var(--on-surface);
   --on-accent: var(--surface);
 }
+
+/* Read by screen readers only. */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: clip;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A control that does nothing without its script is worse than no control. */
+@media (scripting: none) {
+  [data-needs-script] {
+    display: none !important;
+  }
+}

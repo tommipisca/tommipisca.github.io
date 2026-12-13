@@ -1,0 +1,7 @@
+[data-project="examstrack"] {
+  --surface: var(--ink);
+  --on-surface: var(--bone);
+  --accent: var(--lime);
+  --on-accent: var(--ink);
+  --shared: project-examstrack;
+}
