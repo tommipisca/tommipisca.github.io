@@ -1,4 +1,4 @@
-import { expect, test } from "./support";
+import { expect, projectNames, test } from "./support";
 
 for (const [width, columns] of [
   [1280, 4],
@@ -34,14 +34,7 @@ for (const [width, columns] of [
 
 test("the page order is the reading order", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-    "PaperSieve",
-    "Pinboard",
-    "Expenses",
-    "ExamsTrack",
-    "Mesos",
-    "DashPrise",
-  ]);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(projectNames);
 });
 
 test("the whole desktop fits a laptop window", async ({ page }) => {

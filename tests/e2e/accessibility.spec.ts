@@ -99,8 +99,48 @@ for (const path of pages) {
   });
 }
 
+/** Text and controls that end up outside their widget, on any side. */
+function outsideTheirWidget(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll(".introduction, article")].flatMap((widget) => {
+      const box = widget.getBoundingClientRect();
+      return [...widget.querySelectorAll<HTMLElement>("h1, h2, p, li, label, span, input, button")]
+        .filter((element) => element.checkVisibility() && !element.closest(".visually-hidden"))
+        .filter((element) => {
+          const { top, right, bottom, left } = element.getBoundingClientRect();
+          return (
+            top < box.top - 1 ||
+            left < box.left - 1 ||
+            right > box.right + 1 ||
+            bottom > box.bottom + 1
+          );
+        })
+        .map((element) => `${element.tagName}: ${element.textContent.trim() || element.id}`);
+    }),
+  );
+}
+
 test.describe("with text at 200%", () => {
   test.use({ bypassCSP: true });
+
+  for (const width of [1280, 768, 400, 320]) {
+    test(`the desktop stays readable at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      // Without emergency breaks, a word that does not fit sticks out and is found.
+      await page.addStyleTag({
+        content: "html { font-size: 200%; } body { overflow-wrap: normal; }",
+      });
+      for (let items = 0; items < 6; items += 1) {
+        await page.getByRole("button", { name: "Add item" }).click();
+      }
+      expect(await outsideTheirWidget(page)).toEqual([]);
+      expect(await overflowing(page)).toEqual([]);
+      // Room for a word: 5 times the text size, which is now 32px.
+      const search = await page.getByRole("searchbox").boundingBox();
+      expect(search?.width).toBeGreaterThanOrEqual(160);
+    });
+  }
 
   for (const path of pages) {
     test(`${path} still fits`, async ({ page }) => {

@@ -36,9 +36,17 @@ Every push to `main` that passes the checks is published to GitHub Pages.
 3. For a screenshot on the project page, put the image next to the Markdown file and name it under
    `screenshot`. Without one, the page shows the widget.
 
-The home, the project page, the tour from one project to the next and the tests pick it up from
-there. A project without a widget stops the build. The desktop must have no holes: if the tests find
-one, change a `size`.
+The home, the project page and the tour from one project to the next pick it up from there, and so do
+the tests that every project must pass. A project without a widget stops the build.
+
+Two things need a decision of yours:
+
+- **The desktop.** It must have no holes, and the tests say when it does. One more project needs the
+  right `size`, and sometimes a different `size` for another one. If it adds a row, also change the
+  window height in "the whole desktop fits a laptop window", in
+  [tests/e2e/desktop.spec.ts](tests/e2e/desktop.spec.ts).
+- **The widget's own tests.** Add them in `tests/e2e/<id>.spec.ts`. If a project gets a screenshot,
+  its widget leaves the project page: take that page out of its tests.
 
 ## No `style` attributes
 

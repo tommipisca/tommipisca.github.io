@@ -37,6 +37,17 @@ test("the mark agrees with the slider after a reload", async ({ page }) => {
   await expect(widgetOn(page)).toContainText(projectedMark(grade));
 });
 
+test("the mark agrees with the slider on the way back", async ({ page }) => {
+  await page.goto("/");
+  await sliderOn(page).press("End");
+  await page.getByRole("link", { name: "Mesos" }).click();
+  await expect(page).toHaveURL("/projects/mesos/");
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+  const grade = Number(await sliderOn(page).inputValue());
+  await expect(widgetOn(page)).toContainText(projectedMark(grade));
+});
+
 test("missing the slider does not open the page", async ({ page }) => {
   await page.goto("/");
   const box = await sliderOn(page).boundingBox();

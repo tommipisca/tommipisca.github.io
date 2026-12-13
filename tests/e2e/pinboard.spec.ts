@@ -33,6 +33,15 @@ test("the clock stops while hidden and is right again afterwards", async ({ page
   await expect(clockAt(page, "18:30")).toBeVisible();
 });
 
+test("the clock catches up after the computer sleeps", async ({ page }) => {
+  await page.clock.install({ time: "2026-12-13T14:07:30Z" });
+  await page.goto("/");
+  await expect(clockAt(page, "15:07")).toBeVisible();
+  // Time goes on without timers, and the page is never told that it was hidden.
+  await page.clock.setSystemTime("2026-12-13T17:30:05Z");
+  await expect(clockAt(page, "18:30")).toBeVisible();
+});
+
 for (const id of ["pinboard", "mesos"]) {
   test(`${id} opens from anywhere on its widget`, async ({ page }) => {
     await page.goto("/");

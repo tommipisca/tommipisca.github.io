@@ -1,7 +1,5 @@
 # Portfolio Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Build the portfolio for `https://tommipisca.github.io`: a home that works as a desktop of widgets, and one showcase page per project.
 
 **Architecture:** Astro builds plain HTML pages. A project is one Markdown file (text and links) plus one widget folder (markup, colors, logic); the home and the project page both find them by the project's id. Widget logic is pure TypeScript, tested without a browser; a small script in each widget connects it to the page.
