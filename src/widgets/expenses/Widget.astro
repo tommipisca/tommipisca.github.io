@@ -1,0 +1,140 @@
+---
+import { euros, FIRST_ITEMS, receipt } from "./receipt";
+
+const { lines, total } = receipt(FIRST_ITEMS);
+---
+
+<slot name="name" />
+<div class="paper" data-receipt>
+  <p class="earlier">
+    <span data-earlier></span>
+  </p>
+  <ul aria-label="Receipt">
+    {lines.map(({ name, cents }) => (
+      <li>
+        <span>{name}</span> <span>{euros(cents)}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="total">
+    Total <span data-total>{total}</span>
+  </p>
+  <p class="visually-hidden" role="status"></p>
+</div>
+<div class="end">
+  <button type="button" data-add-item data-needs-script>
+    Add item
+  </button>
+  <p>Sample data</p>
+</div>
+
+<style>
+  .paper,
+  .end {
+    align-self: center;
+    inline-size: 100%;
+    max-inline-size: 24rem;
+  }
+
+  .paper {
+    --line: 1.5rem;
+
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    line-height: var(--line);
+  }
+
+  /* Room for a full receipt from the start, so that nothing moves. */
+  .earlier {
+    min-block-size: var(--line);
+  }
+
+  ul {
+    flex: 1;
+    min-block-size: calc(4 * var(--line));
+    padding: 0;
+    list-style: none;
+  }
+
+  ul :global(li),
+  .total {
+    display: flex;
+    justify-content: space-between;
+    gap: 0 0.5rem;
+  }
+
+  .total {
+    margin-block-start: 0.375rem;
+    border-block-start: 2px dashed;
+    padding-block-start: 0.375rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-end: 0.5rem; /* the torn edge */
+  }
+
+  button {
+    min-block-size: max(2.25rem, var(--target));
+    border: 1px solid transparent;
+    border-radius: 1.375rem;
+    padding: 0.25rem 0.875rem;
+    background: var(--ink);
+    color: var(--mint);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  @container desktop (inline-size < 38rem) {
+    .total {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<script>
+  import { announceWhenSettled } from "../announce";
+  import { euros, FIRST_ITEMS, nextItem, receipt, type Item } from "./receipt";
+
+  const paper = document.querySelector("[data-receipt]");
+  const list = paper?.querySelector("ul");
+  const earlierLine = paper?.querySelector("[data-earlier]");
+  const totalLine = paper?.querySelector("[data-total]");
+  const status = paper?.querySelector("[role=status]");
+  const button = document.querySelector("[data-add-item]");
+
+  function element(tag: "li" | "span", ...children: (Node | string)[]) {
+    const created = document.createElement(tag);
+    created.append(...children);
+    return created;
+  }
+
+  const lineFor = ({ name, cents }: Item) =>
+    element("li", element("span", name), " ", element("span", euros(cents)));
+
+  if (list && earlierLine && totalLine && status && button) {
+    const announce = announceWhenSettled(status);
+    const items = [...FIRST_ITEMS];
+
+    button.addEventListener("click", () => {
+      const item = nextItem(items.length);
+      items.push(item);
+      const { earlier, lines, total } = receipt(items);
+      list.replaceChildren(...lines.map(lineFor));
+      if (earlier > 0) {
+        const unit = element("span", " items");
+        unit.className = "visually-hidden";
+        earlierLine.replaceChildren(`${earlier} earlier`, unit);
+      }
+      totalLine.textContent = total;
+      announce(`${item.name}, ${euros(item.cents)}. Total ${total}`);
+    });
+  }
+</script>

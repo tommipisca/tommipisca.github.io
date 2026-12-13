@@ -2,26 +2,34 @@
 // The hands stay hidden until the script knows the time: a wrong time is worse than none.
 ---
 
-<svg viewBox="0 0 120 120" role="img" aria-label="Clock" data-clock data-object>
-  <circle class="face" cx="60" cy="60" r="59"></circle>
-  <path class="marks" d="M60 6v10M60 104v10M6 60h10M104 60h10"></path>
-  <g class="hands" visibility="hidden">
-    <path data-hand="hour" d="M60 63V33"></path>
-    <path data-hand="minute" d="M60 63V17"></path>
-  </g>
-  <circle class="center" cx="60" cy="60" r="6"></circle>
-</svg>
+<div class="dial">
+  <svg viewBox="0 0 120 120" role="img" aria-label="Clock" data-clock data-object>
+    <circle class="face" cx="60" cy="60" r="59"></circle>
+    <path class="marks" d="M60 6v10M60 104v10M6 60h10M104 60h10"></path>
+    <g class="hands" visibility="hidden">
+      <path data-hand="hour" d="M60 63V33"></path>
+      <path data-hand="minute" d="M60 63V17"></path>
+    </g>
+    <circle class="center" cx="60" cy="60" r="6"></circle>
+  </svg>
+</div>
 <div class="name">
   <slot name="name" />
 </div>
 
 <style>
-  svg {
-    flex: 1 1 7.5rem;
-    align-self: center;
+  .dial {
+    container-type: size;
+    flex: 1 1 8.5rem;
+    display: grid;
+    place-items: center;
     min-block-size: 7.5rem;
-    max-inline-size: 100%;
-    aspect-ratio: 1;
+  }
+
+  /* The largest circle that fits. */
+  svg {
+    inline-size: min(100cqi, 100cqb);
+    block-size: min(100cqi, 100cqb);
   }
 
   .face {
@@ -60,6 +68,18 @@
 
   .name:empty {
     display: none;
+  }
+
+  /* Next to the tall receipt, the clock and its name stay together. */
+  @container desktop (inline-size < 38rem) {
+    .dial {
+      flex-grow: 0;
+      margin-block-start: auto;
+    }
+
+    .name {
+      margin-block-end: auto;
+    }
   }
 </style>
 

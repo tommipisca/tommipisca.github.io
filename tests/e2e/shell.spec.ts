@@ -21,12 +21,13 @@ for (const path of pages) {
     ).toEqual([0, 0, 0]);
   });
 
-  test(`${path} has a strict security policy`, async ({ page }) => {
+  test(`${path} has a strict security policy`, async ({ page, request }) => {
     await page.goto(path);
     const policy = page.locator('meta[http-equiv="content-security-policy"]');
     await expect(policy).toHaveAttribute("content", /default-src 'none'/);
     await expect(policy).not.toHaveAttribute("content", /unsafe-inline/);
-    await expect(page.locator("[style]")).toHaveCount(0);
+    // The policy blocks style attributes. Scripts may still set a property.
+    expect(await (await request.get(path)).text()).not.toMatch(/\sstyle=/);
   });
 }
 

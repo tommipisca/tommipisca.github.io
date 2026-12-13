@@ -1,0 +1,13 @@
+[data-project="expenses"] {
+  --surface: var(--mint);
+  --on-surface: var(--ink);
+  --shared: project-expenses;
+}
+
+/* A receipt: square corners and a torn lower edge, on the desktop and on its page. */
+[data-project="expenses"][data-grows] {
+  --radius: 0.25rem 0.25rem 0 0;
+
+  mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg)
+    50% / 1.25rem 100%;
+}
