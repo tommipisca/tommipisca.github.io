@@ -1,0 +1,49 @@
+---
+// An original drawing: the board game's artwork belongs to its publisher.
+---
+
+<svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle class="light" cx="196" cy="34" r="13"></circle>
+  <path class="dark" d="M-22 160L20 96L62 160zM236 160L276 100L316 160z"></path>
+  <path class="dark" d="M56 160L114 46L172 160z"></path>
+  <path class="ground" d="M100 160L114 114L128 160z"></path>
+  <path class="light" d="M142 160L188 82L234 160z"></path>
+  <path class="dark" d="M177 160L188 126L199 160z"></path>
+  <path class="poles" d="M104 30L114 47L124 30M180 68L188 83L196 68"></path>
+</svg>
+<slot name="name" />
+
+<style>
+  svg {
+    flex: 1 1 7rem;
+    inline-size: calc(100% - 2 * var(--bleed, 0px));
+    min-block-size: 7rem;
+    margin: var(--bleed, 0px) var(--bleed, 0px) 0;
+  }
+
+  /* Two columns wide on a phone: taller, so that the poles still fit. */
+  @container desktop (inline-size < 38rem) {
+    svg {
+      min-block-size: 10rem;
+    }
+  }
+
+  .dark {
+    fill: var(--ink);
+  }
+
+  .light {
+    fill: var(--bone);
+  }
+
+  .ground {
+    fill: var(--amber);
+  }
+
+  .poles {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+</style>

@@ -1,0 +1,5 @@
+[data-project="pinboard"] {
+  --surface: var(--lavender);
+  --on-surface: var(--ink);
+  --shared: project-pinboard;
+}

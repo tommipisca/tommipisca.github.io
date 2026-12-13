@@ -1,0 +1,11 @@
+[data-project="mesos"] {
+  --surface: var(--amber);
+  --on-surface: var(--ink);
+  --shared: project-mesos;
+}
+
+/* On the desktop the drawing reaches the edges of its tile. */
+article[data-project="mesos"] {
+  --bleed: -1rem;
+  overflow: clip;
+}

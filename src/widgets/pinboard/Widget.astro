@@ -1,0 +1,97 @@
+---
+// The hands stay hidden until the script knows the time: a wrong time is worse than none.
+---
+
+<svg viewBox="0 0 120 120" role="img" aria-label="Clock" data-clock data-object>
+  <circle class="face" cx="60" cy="60" r="59"></circle>
+  <path class="marks" d="M60 6v10M60 104v10M6 60h10M104 60h10"></path>
+  <g class="hands" visibility="hidden">
+    <path data-hand="hour" d="M60 63V33"></path>
+    <path data-hand="minute" d="M60 63V17"></path>
+  </g>
+  <circle class="center" cx="60" cy="60" r="6"></circle>
+</svg>
+<div class="name">
+  <slot name="name" />
+</div>
+
+<style>
+  svg {
+    flex: 1 1 7.5rem;
+    align-self: center;
+    min-block-size: 7.5rem;
+    max-inline-size: 100%;
+    aspect-ratio: 1;
+  }
+
+  .face {
+    fill: var(--bone);
+    stroke: transparent; /* visible in forced colors */
+  }
+
+  .marks,
+  .hands {
+    stroke: var(--ink);
+  }
+
+  .marks {
+    stroke-width: 4;
+  }
+
+  .hands {
+    stroke-linecap: round;
+  }
+
+  [data-hand="hour"] {
+    stroke-width: 7;
+  }
+
+  [data-hand="minute"] {
+    stroke-width: 5;
+  }
+
+  .center {
+    fill: var(--amber);
+  }
+
+  .name {
+    text-align: center;
+  }
+
+  .name:empty {
+    display: none;
+  }
+</style>
+
+<script>
+  import { clockFace, msToNextMinute } from "./clock";
+
+  const clock = document.querySelector<SVGSVGElement>("[data-clock]");
+  let timer: number | undefined;
+
+  function turn(hand: "hour" | "minute", angle: number) {
+    clock
+      ?.querySelector(`[data-hand="${hand}"]`)
+      ?.setAttribute("transform", `rotate(${angle} 60 60)`);
+  }
+
+  function tick() {
+    const now = new Date();
+    const { hourAngle, minuteAngle, label } = clockFace(now);
+    turn("hour", hourAngle);
+    turn("minute", minuteAngle);
+    clock?.setAttribute("aria-label", label);
+    timer = window.setTimeout(tick, msToNextMinute(now));
+  }
+
+  function followVisibility() {
+    window.clearTimeout(timer);
+    if (!document.hidden) tick();
+  }
+
+  if (clock) {
+    document.addEventListener("visibilitychange", followVisibility);
+    tick();
+    clock.querySelector(".hands")?.setAttribute("visibility", "visible");
+  }
+</script>
