@@ -15,21 +15,29 @@ export const projects = existsSync(content)
 export const pages = ["/", "/404.html", ...projects.map((id) => `/projects/${id}/`)];
 
 /**
- * Firefox may log this about the page being left, even when the transition to the
- * next page runs as it should (transition.spec.ts checks that it does).
+ * What browsers may say about a page while it is being left. No one loses anything:
+ * transition.spec.ts checks that the next page is animated when it should be.
  */
-const LEFT_PAGE = "Skipped ViewTransition due to document being hidden";
+const FAREWELLS = [
+  // Firefox, even when the transition runs.
+  "Skipped ViewTransition due to document being hidden",
+  // Chromium, when the next page has no transitions, like PaperSieve.
+  "Transition was aborted because of invalid state. ViewTransition opt-in disabled",
+];
 
 /** A test that also fails on any console error, page error or request to another site. */
 export const test = base.extend<{ cleanPage: undefined }>({
   cleanPage: [
     async ({ page, baseURL }, use) => {
       const problems: string[] = [];
-      page.on("pageerror", (error) => problems.push(error.message));
+      const report = (text: string) => {
+        if (!FAREWELLS.some((farewell) => text.includes(farewell))) problems.push(text);
+      };
+      page.on("pageerror", (error) => {
+        report(error.message);
+      });
       page.on("console", (message) => {
-        if (message.type() === "error" && !message.text().includes(LEFT_PAGE)) {
-          problems.push(message.text());
-        }
+        if (message.type() === "error") report(message.text());
       });
       page.on("request", (request) => {
         const { origin, protocol } = new URL(request.url());
