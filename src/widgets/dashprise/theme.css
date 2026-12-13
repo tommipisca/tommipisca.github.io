@@ -1,0 +1,5 @@
+[data-project="dashprise"] {
+  --surface: var(--blue);
+  --on-surface: white;
+  --shared: project-dashprise;
+}

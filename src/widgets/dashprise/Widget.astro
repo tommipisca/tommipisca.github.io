@@ -1,0 +1,130 @@
+---
+import { describeAlarm } from "./alarm";
+
+const { status, action } = describeAlarm("alarm");
+---
+
+<div class="board" data-sites data-state="alarm">
+  <svg viewBox="0 0 132 78" aria-hidden="true">
+    <path class="land" d="M4 22L38 6L84 20L128 8V60L84 74L38 58L4 72Z"></path>
+    <circle class="healthy" cx="25" cy="36" r="6"></circle>
+    <circle class="healthy" cx="108" cy="32" r="6"></circle>
+    {/* One shape for each state: color alone would not be enough. */}
+    <g data-marker="alarm">
+      <path class="alarm" d="M64 24L80 52H48Z"></path>
+      <path class="exclamation" d="M64 33V42M64 45V48"></path>
+    </g>
+    <circle class="handled" data-marker="handled" cx="64" cy="40" r="12"></circle>
+    <circle class="healthy" data-marker="healthy" cx="64" cy="40" r="6"></circle>
+  </svg>
+  <div class="site">
+    <p class="status" role="status">
+      {status}
+    </p>
+    <button type="button" data-needs-script>
+      {action}
+    </button>
+  </div>
+</div>
+<div class="end">
+  <slot name="name" />
+  <p>Simulated data</p>
+</div>
+
+<style>
+  .board {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+
+  svg {
+    contain: size; /* takes the room there is, and never asks for more */
+    flex: 1 1 8rem;
+    align-self: stretch;
+    min-inline-size: 0;
+    min-block-size: 6rem;
+  }
+
+  .site {
+    flex: 1 1 9rem;
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+
+  .status {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .land {
+    fill: white;
+  }
+
+  .healthy {
+    fill: #1c854a;
+  }
+
+  .alarm {
+    fill: #c62f37;
+  }
+
+  .exclamation {
+    fill: none;
+    stroke: white;
+    stroke-width: 3;
+  }
+
+  .handled {
+    fill: var(--amber);
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+
+  [data-state="alarm"] [data-marker]:not([data-marker="alarm"]),
+  [data-state="handled"] [data-marker]:not([data-marker="handled"]),
+  [data-state="healthy"] [data-marker]:not([data-marker="healthy"]) {
+    display: none;
+  }
+
+  button {
+    min-block-size: max(2.25rem, var(--target));
+    border: 1px solid transparent;
+    border-radius: 1.375rem;
+    padding: 0.25rem 0.875rem;
+    background: white;
+    color: var(--blue);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+  }
+</style>
+
+<script>
+  import { describeAlarm, nextState, type AlarmState } from "./alarm";
+
+  const board = document.querySelector<HTMLElement>("[data-sites]");
+  const statusLine = board?.querySelector("[role=status]");
+  const button = board?.querySelector("button");
+  let state: AlarmState = "alarm";
+
+  if (board && statusLine && button) {
+    button.addEventListener("click", () => {
+      state = nextState(state);
+      const { status, action } = describeAlarm(state);
+      board.dataset["state"] = state;
+      statusLine.textContent = status;
+      button.textContent = action;
+    });
+  }
+</script>
