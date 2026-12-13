@@ -1,0 +1,20 @@
+---
+import Introduction from "../components/Introduction.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page
+  title="Tommaso Piscaglia"
+  description="Tommaso Piscaglia builds tools for the web, the desktop and the phone. Try them here, one widget for each project."
+>
+  <main class="desktop">
+    <Introduction />
+  </main>
+</Page>
+
+<style>
+  .desktop {
+    container-type: inline-size;
+    padding: 1.5rem;
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Project pages have a plain background instead of the wallpaper. */
+  surface?: "wallpaper" | "page";
+  /** Id of an element the browser must have before it first paints the page. */
+  firstPaint?: string;
+}
+
+const OWNER = "Tommaso Piscaglia";
+
+const { title, description, surface = "wallpaper", firstPaint } = Astro.props;
+const fullTitle = title === OWNER ? title : `${title} | ${OWNER}`;
+const address = new URL(Astro.url.pathname, Astro.site).href;
+const socialImage = new URL("/social.png", Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={address} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={socialImage} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--font" preload />
+    {firstPaint && <link rel="expect" href={`#${firstPaint}`} blocking="render" />}
+  </head>
+  <body data-surface={surface}>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,94 @@
+:root {
+  --lavender: #9ba6ff;
+  --dusk: #3f4785;
+  --ink: #101829;
+  --bone: #ece8dd;
+  --lime: #c6f44e;
+  --mint: #50e5a8;
+  --teal: #16404a;
+  --blue: #2f56d6;
+  --amber: #ff9f0a;
+
+  --wallpaper: light-dark(var(--lavender), var(--dusk));
+  --on-wallpaper: light-dark(var(--ink), var(--bone));
+  --page: light-dark(white, var(--dusk));
+  --on-page: light-dark(var(--ink), var(--bone));
+
+  --target: 1.5rem;
+
+  color-scheme: light dark;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target: 2.75rem;
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100svh;
+  background: var(--wallpaper);
+  color: var(--on-wallpaper);
+  font: 500 1rem/1.4 var(--font);
+  overflow-wrap: break-word;
+
+  &[data-surface="page"] {
+    background: var(--page);
+    color: var(--on-page);
+  }
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+h1,
+h2 {
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* Links that stand alone, so they need the size of a button. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+  min-inline-size: var(--target);
+  font-weight: 700;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}

@@ -1,0 +1,7 @@
+docs/
+dist/
+.astro/
+playwright-report/
+test-results/
+package-lock.json
+.superpowers/
