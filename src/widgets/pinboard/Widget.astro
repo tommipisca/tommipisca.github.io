@@ -98,10 +98,13 @@
   function tick() {
     const now = new Date();
     const { hourAngle, minuteAngle, label } = clockFace(now);
-    turn("hour", hourAngle);
-    turn("minute", minuteAngle);
-    clock?.setAttribute("aria-label", label);
-    timer = window.setTimeout(tick, msToNextMinute(now));
+    if (clock?.getAttribute("aria-label") !== label) {
+      turn("hour", hourAngle);
+      turn("minute", minuteAngle);
+      clock?.setAttribute("aria-label", label);
+    }
+    // Never wait long: timers stop while the computer sleeps, and time does not.
+    timer = window.setTimeout(tick, Math.min(1000, msToNextMinute(now)));
   }
 
   function followVisibility() {

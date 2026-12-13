@@ -32,7 +32,8 @@ const contacts = [
   }
 
   h1 {
-    font-size: clamp(2.5rem, 1rem + 7cqi, 5.5rem);
+    /* The longest word must fit a phone, even with large text. */
+    font-size: min(clamp(2.5rem, 1rem + 7cqi, 5.5rem), 17cqi);
     font-weight: 700;
     line-height: 0.94;
     letter-spacing: -0.035em;

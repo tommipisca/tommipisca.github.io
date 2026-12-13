@@ -96,7 +96,7 @@ const widgets = (await allProjects()).map((project) => ({
   }
 
   h2 {
-    font-size: 1.125rem;
+    font-size: min(1.125rem, 10cqi); /* long names fit a phone with large text */
   }
 
   @container desktop (inline-size < 38rem) {
