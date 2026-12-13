@@ -116,13 +116,15 @@ const Widget = widgetFor(project.id);
   }
 
   .pitch {
+    container-type: inline-size;
     display: grid;
     justify-items: start;
     gap: 1.25rem;
   }
 
   h1 {
-    font-size: clamp(3rem, 1.5rem + 5vw, 5.5rem);
+    /* The longest name is a little over five times its font size. */
+    font-size: min(clamp(3rem, 1.5rem + 5vw, 5.5rem), 18cqi);
     line-height: 0.95;
     letter-spacing: -0.035em;
   }

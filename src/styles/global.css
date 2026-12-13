@@ -97,6 +97,11 @@ input {
 [data-project] {
   --accent: var(--on-surface);
   --on-accent: var(--surface);
+
+  /* Their own text color may be the color of the surface around them. */
+  :is(button, input):focus-visible {
+    outline-color: var(--on-surface);
+  }
 }
 
 /* Read by screen readers only. */
