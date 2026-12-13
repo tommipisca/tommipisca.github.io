@@ -115,3 +115,32 @@ input {
     display: none !important;
   }
 }
+
+/*
+ * Opening a project makes its widget grow into the colored band of the page.
+ * Browsers without cross-document transitions simply change page.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+[data-grows="tile"],
+[data-grows="object"] [data-object] {
+  view-transition-name: var(--shared);
+  view-transition-class: project;
+}
+
+::view-transition-group(.project) {
+  overflow: clip;
+  animation-duration: 320ms;
+}
+
+/* Fill the moving box without stretching the text. */
+::view-transition-old(.project),
+::view-transition-new(.project) {
+  block-size: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
